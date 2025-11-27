@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Jewellery Box — A-Frame 1.7.0 Demo</title>
+
+  <!-- A-Frame 1.7.0 -->
+  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- inline tiny favicon to avoid 404 -->
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=">
+
+  <style>
+    html, body { height: 100%; margin: 0; background: #000; }
+    a-scene { height: 100vh; display:block; }
+    #ui-overlay {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 30px;
+      z-index: 50;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #ui-overlay.hidden { display: none; }
+    #close-btn {
+      pointer-events: auto;
+      padding: 10px 16px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    }
+    /* ensure canvas won't cause browser touch scrolling while dragging */
+    canvas { touch-action: none; display:block; }
+  </style>
+</head>
+
+<body>
+  <!-- Screen-space Close button -->
+  <div id="ui-overlay" class="hidden">
+    <button id="close-btn" aria-label="Close">Close</button>
+  </div>
+
+  <!-- Scene -->
+  <a-scene embedded vr-mode-ui="enabled: false" background="color: #1a1a1a" raycaster="objects: .ring" renderer="antialias: true; colorManagement: true; sortObjects: true; physicallyCorrectLights: true; shadowMap: true; shadowMapType: PCFSoft">
+    <!-- Camera Rig: positioned for optimal jewelry viewing -->
+    <a-entity id="cameraRig" position="0 1.4 2.2">
+      <a-camera id="camera" fov="50"></a-camera>
+      <a-cursor color="#ffffff" opacity="0.8"></a-cursor>
+    </a-entity>
+
+    <!-- Environment sky with realistic gradient -->
+    <a-sky color="#b8d4e8" radius="100"></a-sky>
+
+    <!-- Professional jewelry lighting setup -->
+    <a-entity light="type: directional; intensity: 1.5; castShadow: true; shadowCameraVisible: false" position="3 5 2"></a-entity>
+    <a-entity light="type: directional; intensity: 0.7; color: #e8f4ff" position="-2 4 -1"></a-entity>
+    <a-entity light="type: ambient; intensity: 0.5; color: #ffffff"></a-entity>
+    <a-entity light="type: point; intensity: 1.2; distance: 12; decay: 2; color: #fffacd" position="0 3.5 0"></a-entity>
+    <a-entity light="type: point; intensity: 0.6; distance: 10; decay: 2; color: #e6f3ff" position="-2 2.5 2"></a-entity>
+    <a-entity light="type: point; intensity: 0.6; distance: 10; decay: 2; color: #fff8f0" position="2 2.5 2"></a-entity>
+
+    <!-- Jewellery box with realistic velvet interior -->
+    <a-box id="boxBase" position="0 0.4 0" depth="1.8" height="0.45" width="1.8"
+           rotation="0 0 0" shadow="receive: true"
+           material="color:#1a0d08; metalness:0.02; roughness:0.98; emissive:#0d0604; emissiveIntensity:0.05">
+    </a-box>
+    <!-- Box rim with wood texture -->
+    <a-box position="0 0.625 0" depth="1.85" height="0.05" width="1.85" shadow="receive: true"
+           material="color:#5c3a21; metalness:0.15; roughness:0.7; emissive:#2a1810; emissiveIntensity:0.05"></a-box>
+    <!-- Velvet cushion pads under rings -->
+    <a-cylinder position="-0.5 0.66 -0.25" radius="0.15" height="0.02" shadow="receive: true"
+                material="color:#2d1810; metalness:0; roughness:1"></a-cylinder>
+    <a-cylinder position="0 0.66 -0.22" radius="0.15" height="0.02" shadow="receive: true"
+                material="color:#2d1810; metalness:0; roughness:1"></a-cylinder>
+    <a-cylinder position="0.5 0.66 -0.25" radius="0.15" height="0.02" shadow="receive: true"
+                material="color:#2d1810; metalness:0; roughness:1"></a-cylinder>
+
+    <!-- Rings parent: raised so rings sit on box top -->
+    <a-entity id="ringsRoot" position="0 0.75 0">
+      <!-- Gold Ring with Ruby - Ultra Realistic -->
+      <a-entity id="ring1" class="ring" position="-0.5 0 -0.25" rotation="-90 0 0" scale="1 1 1" ring-interact shadow="cast: true; receive: true">
+        <!-- Main gold band with high detail -->
+        <a-torus radius="0.22" radius-tubular="0.045" segments-tubular="64" segments-radial="128"
+                 material="color:#FFD700; metalness:0.98; roughness:0.08; envMap:#envSky; reflectivity:0.95; emissive:#332200; emissiveIntensity:0.05"></a-torus>
+        <!-- Inner band detail -->
+        <a-torus radius="0.22" radius-tubular="0.038" segments-tubular="48" segments-radial="96"
+                 material="color:#E5C100; metalness:0.95; roughness:0.12; side: double"></a-torus>
+        <!-- Prong setting for gemstone -->
+        <a-cone position="0 0.22 0" radius-bottom="0.04" radius-top="0.01" height="0.08" segments-radial="6"
+                material="color:#FFD700; metalness:0.98; roughness:0.1"></a-cone>
+        <!-- Ruby gemstone with realistic facets -->
+        <a-octahedron position="0 0.25 0" radius="0.065" detail="2"
+                      material="color:#E0115F; metalness:0.05; roughness:0.02; transparent:true; opacity:0.88; emissive:#ff0844; emissiveIntensity:0.4; side: double"></a-octahedron>
+        <!-- Gemstone sparkle effect -->
+        <a-sphere position="0 0.25 0" radius="0.07" segments-width="16" segments-height="16"
+                  material="color:#ffffff; metalness:0; roughness:0; transparent:true; opacity:0.15; emissive:#ffffff; emissiveIntensity:0.6"></a-sphere>
+      </a-entity>
+
+      <!-- Platinum Ring with Diamond - Ultra Realistic -->
+      <a-entity id="ring2" class="ring" position="0 0 -0.22" rotation="-90 0 0" scale="1 1 1" ring-interact shadow="cast: true; receive: true">
+        <!-- Main platinum band -->
+        <a-torus radius="0.22" radius-tubular="0.045" segments-tubular="64" segments-radial="128"
+                 material="color:#E5E4E2; metalness:0.99; roughness:0.05; envMap:#envSky; reflectivity:0.98; emissive:#1a1a1a; emissiveIntensity:0.03"></a-torus>
+        <!-- Inner band -->
+        <a-torus radius="0.22" radius-tubular="0.038" segments-tubular="48" segments-radial="96"
+                 material="color:#D3D3D3; metalness:0.97; roughness:0.08; side: double"></a-torus>
+        <!-- Diamond prong setting -->
+        <a-cone position="0 0.22 0" radius-bottom="0.04" radius-top="0.01" height="0.08" segments-radial="6"
+                material="color:#E5E4E2; metalness:0.99; roughness:0.05"></a-cone>
+        <!-- Diamond with brilliant cut simulation -->
+        <a-octahedron position="0 0.26 0" radius="0.07" detail="2"
+                      material="color:#ffffff; metalness:0.02; roughness:0.01; transparent:true; opacity:0.92; emissive:#e3f2fd; emissiveIntensity:0.6; side: double"></a-octahedron>
+        <!-- Diamond brilliance -->
+        <a-sphere position="0 0.26 0" radius="0.075" segments-width="16" segments-height="16"
+                  material="color:#ffffff; metalness:0; roughness:0; transparent:true; opacity:0.25; emissive:#ffffff; emissiveIntensity:0.8"></a-sphere>
+        <!-- Rainbow refraction effect -->
+        <a-sphere position="0 0.26 0" radius="0.08" segments-width="12" segments-height="12"
+                  material="color:#e3f2fd; metalness:0; roughness:0; transparent:true; opacity:0.1; emissive:#b3e5fc; emissiveIntensity:0.3"></a-sphere>
+      </a-entity>
+
+      <!-- Rose Gold Ring with Emerald - Ultra Realistic -->
+      <a-entity id="ring3" class="ring" position="0.5 0 -0.25" rotation="-90 0 0" scale="1 1 1" ring-interact shadow="cast: true; receive: true">
+        <!-- Main rose gold band -->
+        <a-torus radius="0.22" radius-tubular="0.045" segments-tubular="64" segments-radial="128"
+                 material="color:#B76E79; metalness:0.97; roughness:0.1; envMap:#envSky; reflectivity:0.93; emissive:#2d1a1f; emissiveIntensity:0.04"></a-torus>
+        <!-- Inner band -->
+        <a-torus radius="0.22" radius-tubular="0.038" segments-tubular="48" segments-radial="96"
+                 material="color:#A85A66; metalness:0.95; roughness:0.13; side: double"></a-torus>
+        <!-- Emerald prong setting -->
+        <a-cone position="0 0.22 0" radius-bottom="0.04" radius-top="0.01" height="0.08" segments-radial="6"
+                material="color:#B76E79; metalness:0.97; roughness:0.1"></a-cone>
+        <!-- Emerald gemstone -->
+        <a-octahedron position="0 0.25 0" radius="0.065" detail="2"
+                      material="color:#50C878; metalness:0.08; roughness:0.04; transparent:true; opacity:0.85; emissive:#2d7a4f; emissiveIntensity:0.35; side: double"></a-octahedron>
+        <!-- Emerald glow -->
+        <a-sphere position="0 0.25 0" radius="0.07" segments-width="16" segments-height="16"
+                  material="color:#7fffd4; metalness:0; roughness:0; transparent:true; opacity:0.12; emissive:#50C878; emissiveIntensity:0.5"></a-sphere>
+      </a-entity>
+    </a-entity>
+
+    <!-- Global state manager entity -->
+    <a-entity id="state" state-manager></a-entity>
+  </a-scene>
+
+  <!-- Robust inline script: components and UI hookup -->
+  <script>
+  (function () {
+    // Capture first runtime errors for easier debugging
+    if (!window.__firstConsoleErrorAttached) {
+      window.__firstConsoleErrorAttached = true;
+      window.__firstConsoleError = null;
+      window.addEventListener('error', ev => {
+        if (!window.__firstConsoleError) {
+          window.__firstConsoleError = { message: ev.message, filename: ev.filename, lineno: ev.lineno, colno: ev.colno };
+          console.error('Captured first error:', window.__firstConsoleError);
+        }
+      });
+    }
+
+    // Run after DOM ready so querySelector finds elements
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        // ===== state-manager component =====
+        AFRAME.registerComponent('state-manager', {
+          init: function () {
+            this.busy = false;
+            this.focused = null;
+          },
+          requestFocus: function (entityEl) {
+            if (this.busy) { return false; }
+            this.busy = true;
+            this.focused = entityEl;
+            entityEl.emit('focus-start', {}, false);
+            return true;
+          },
+          releaseFocus: function () {
+            if (!this.focused) { return; }
+            const previouslyFocused = this.focused;
+            previouslyFocused.emit('focus-close', {}, false);
+            const onEnded = () => {
+              this.busy = false;
+              this.focused = null;
+              previouslyFocused.removeEventListener('focus-ended', onEnded);
+            };
+            previouslyFocused.addEventListener('focus-ended', onEnded);
+          }
+        });
+
+        // ===== drag-rotate component =====
+        AFRAME.registerComponent('drag-rotate', {
+          schema: { speed: { type: 'number', default: 0.9 } },
+          init: function () {
+            this.isDragging = false;
+            this.startX = 0;
+            this.startRotationY = this.el.object3D.rotation.y || 0;
+            this.onPointerDown = this.onPointerDown.bind(this);
+            this.onPointerMove = this.onPointerMove.bind(this);
+            this.onPointerUp = this.onPointerUp.bind(this);
+
+            // wait for canvas if not ready
+            const attach = () => {
+              this.sceneCanvas = this.el.sceneEl && this.el.sceneEl.canvas;
+              if (this.sceneCanvas) {
+                this.sceneCanvas.addEventListener('pointerdown', this.onPointerDown);
+              }
+            };
+            attach();
+            if (!this.sceneCanvas && this.el.sceneEl) {
+              this.el.sceneEl.addEventListener('renderstart', attach, { once: true });
+            }
+            window.addEventListener('pointermove', this.onPointerMove);
+            window.addEventListener('pointerup', this.onPointerUp);
+          },
+          onPointerDown: function (evt) {
+            if (evt.target && (evt.target.tagName === 'BUTTON' || (evt.target.closest && evt.target.closest('#ui-overlay')))) {
+              return;
+            }
+            this.isDragging = true;
+            this.startX = evt.clientX;
+            this.startRotationY = this.el.object3D.rotation.y;
+            evt.preventDefault();
+          },
+          onPointerMove: function (evt) {
+            if (!this.isDragging) return;
+            const dx = evt.clientX - this.startX;
+            const width = window.innerWidth || 1;
+            const deltaRotation = (dx / width) * Math.PI * 2 * this.data.speed;
+            this.el.object3D.rotation.y = this.startRotationY + deltaRotation;
+          },
+          onPointerUp: function () {
+            if (!this.isDragging) return;
+            this.isDragging = false;
+            this.startRotationY = this.el.object3D.rotation.y;
+          },
+          remove: function () {
+            if (this.sceneCanvas) this.sceneCanvas.removeEventListener('pointerdown', this.onPointerDown);
+            window.removeEventListener('pointermove', this.onPointerMove);
+            window.removeEventListener('pointerup', this.onPointerUp);
+          }
+        });
+
+        // ===== ring-interact component =====
+        AFRAME.registerComponent('ring-interact', {
+          schema: {
+            focusScale: { type: 'number', default: 1.25 },
+            animDur: { type: 'int', default: 650 }
+          },
+
+          init: function () {
+            this.isFocused = false;
+            this.originalLocalPos = new THREE.Vector3();
+            this.originalLocalRot = new THREE.Euler();
+            this.originalScale = new THREE.Vector3();
+
+            this._onClick = this._onClick.bind(this);
+            this._onFocusClose = this._onFocusClose.bind(this);
+            this._onModelLoaded = this._onModelLoaded.bind(this);
+            this._boundAnimateToFocus = this._animateToFocus.bind(this);
+    
+            // capture transform now (works for primitives as well)
+            setTimeout(() => { this._captureOriginalTransform(); }, 0);
+    
+            this.el.addEventListener('click', this._onClick);
+            this.el.addEventListener('focus-close', this._onFocusClose);
+            this.el.addEventListener('model-loaded', this._onModelLoaded);
+            this.el.addEventListener('focus-start', this._boundAnimateToFocus);
+          },
+
+          _onModelLoaded: function () { this._captureOriginalTransform(); },
+
+          _captureOriginalTransform: function () {
+            const obj = this.el.object3D;
+            if (!obj) return;
+            this.originalLocalPos.copy(obj.position);
+            this.originalLocalRot.copy(obj.rotation);
+            this.originalScale.copy(obj.scale);
+          },
+
+          _onClick: function (evt) {
+            evt.stopPropagation();
+            const stateComp = document.querySelector('[state-manager]') && document.querySelector('[state-manager]').components['state-manager'];
+            if (!stateComp) { console.warn('state-manager not ready'); return; }
+            const ok = stateComp.requestFocus(this.el);
+            if (!ok) { /* busy */ }
+          },
+
+          _animateToFocus: function () {
+            try {
+              this.isFocused = true;
+              // Simple fixed focus position for demo
+              this.el.setAttribute('animation__move', { property: 'position', to: '0 1.2 -0.6', dur: this.data.animDur, easing: 'easeOutCubic' });
+              this.el.setAttribute('animation__scale', { property: 'scale', to: '1.2 1.2 1.2', dur: this.data.animDur, easing: 'easeOutCubic' });
+              this.el.setAttribute('animation__rot', { property: 'rotation', to: '0 0 0', dur: this.data.animDur, easing: 'easeOutCubic' });
+  
+              this.el.setAttribute('drag-rotate', '');
+              this._setRenderOrder(999);
+              document.getElementById('ui-overlay').classList.remove('hidden');
+            } catch (e) { console.error('Error in _animateToFocus:', e); }
+          },
+
+          _onFocusClose: function () {
+            try {
+              if (this.el.components['drag-rotate']) this.el.removeAttribute('drag-rotate');
+
+              const p = this.originalLocalPos, s = this.originalScale, r = this.originalLocalRot;
+              const rotDeg = `${THREE.MathUtils.radToDeg(r.x)} ${THREE.MathUtils.radToDeg(r.y)} ${THREE.MathUtils.radToDeg(r.z)}`;
+
+              this.el.setAttribute('animation__move_back', { property: 'position', to: `${p.x} ${p.y} ${p.z}`, dur: this.data.animDur, easing: 'easeOutCubic' });
+              this.el.setAttribute('animation__scale_back', { property: 'scale', to: `${s.x} ${s.y} ${s.z}`, dur: this.data.animDur, easing: 'easeOutCubic' });
+              this.el.setAttribute('animation__rot_back', { property: 'rotation', to: rotDeg, dur: this.data.animDur, easing: 'easeOutCubic' });
+
+              document.getElementById('ui-overlay').classList.add('hidden');
+
+              setTimeout(() => {
+                this._setRenderOrder(0);
+                this.isFocused = false;
+                this.el.emit('focus-ended', {}, false);
+              }, this.data.animDur + 20);
+            } catch (e) { console.error('Error in _onFocusClose:', e); }
+          },
+
+          _setRenderOrder: function (order) {
+            this.el.object3D.traverse((node) => {
+              if (node.material) {
+                node.renderOrder = order;
+                if (typeof node.material.depthTest !== 'undefined') node.material.depthTest = true;
+              }
+            });
+          },
+
+          play: function () {
+            this.el.removeEventListener('focus-start', this._boundAnimateToFocus);
+            this.el.addEventListener('focus-start', this._boundAnimateToFocus);
+          },
+
+          remove: function () {
+            this.el.removeEventListener('click', this._onClick);
+            this.el.removeEventListener('focus-close', this._onFocusClose);
+            this.el.removeEventListener('model-loaded', this._onModelLoaded);
+            this.el.removeEventListener('focus-start', this._boundAnimateToFocus);
+          }
+        });
+
+        // Hook Close button (ensure state-manager is ready)
+        const setupClose = () => {
+          const closeBtn = document.getElementById('close-btn');
+          const stateEntity = document.querySelector('[state-manager]');
+          if (closeBtn && stateEntity && stateEntity.components && stateEntity.components['state-manager']) {
+            closeBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              stateEntity.components['state-manager'].releaseFocus();
+            });
+          } else {
+            setTimeout(setupClose, 200);
+          }
+        };
+        setupClose();
+
+        console.log('Components registered and close-button hook attempted.');
+      } catch (err) {
+        console.error('Fatal error while initializing components:', err);
+      }
+    });
+  })();
+  </script>
+
+</body>
+</html>

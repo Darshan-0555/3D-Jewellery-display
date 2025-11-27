@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Realistic Jewellery Box — 3D Interactive Display</title>
+  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=">
+  <style>
+    html, body { height: 100%; margin: 0; background: #000; }
+    a-scene { height: 100vh; display:block; }
+    #ui-overlay {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 30px; z-index: 50;
+      pointer-events: none; user-select: none; -webkit-user-select: none;
+    }
+    #ui-overlay.hidden { display: none; }
+    #close-btn {
+      pointer-events: auto; padding: 12px 24px; font-size: 16px; font-weight: 600;
+      border-radius: 8px; border: none; background: rgba(255,255,255,0.95);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25); cursor: pointer;
+    }
+    canvas { touch-action: none; display:block; }
+  </style>
+</head>
+<body>
+  <div id="ui-overlay" class="hidden">
+    <button id="close-btn" aria-label="Close">Close</button>
+  </div>
+
+  <a-scene embedded vr-mode-ui="enabled: false" background="color: #0a0a0a" raycaster="objects: .ring" 
+           renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true; shadowMap: true">
+    
+    <a-entity id="cameraRig" position="0 1.5 2.5">
+      <a-camera id="camera" fov="55"></a-camera>
+      <a-cursor color="#ffffff" opacity="0.9"></a-cursor>
+    </a-entity>
+
+    <a-sky color="#c5d8e8" radius="100"></a-sky>
+
+    <!-- Professional Jewelry Lighting -->
+    <a-entity light="type: directional; intensity: 2; castShadow: true" position="3 6 3"></a-entity>
+    <a-entity light="type: directional; intensity: 1; color: #e8f4ff" position="-3 5 2"></a-entity>
+    <a-entity light="type: ambient; intensity: 0.6; color: #ffffff"></a-entity>
+    <a-entity light="type: point; intensity: 1.5; distance: 15; decay: 2; color: #fffaed" position="0 4 0"></a-entity>
+    <a-entity light="type: point; intensity: 0.8; distance: 12; decay: 2; color: #fff8f0" position="2 3 3"></a-entity>
+    <a-entity light="type: point; intensity: 0.8; distance: 12; decay: 2; color: #e6f3ff" position="-2 3 3"></a-entity>
+
+    <!-- Luxury Jewelry Box -->
+    <a-box position="0 0.35 0" depth="2" height="0.4" width="2" shadow="receive: true"
+           material="color:#1a0f0a; metalness:0.02; roughness:0.98; emissive:#0a0503; emissiveIntensity:0.05"></a-box>
+    <a-box position="0 0.55 0" depth="2.05" height="0.05" width="2.05" shadow="receive: true"
+           material="color:#4a2f1f; metalness:0.2; roughness:0.65"></a-box>
+    
+    <!-- Velvet Ring Cushions -->
+    <a-cylinder position="-0.55 0.58 -0.3" radius="0.18" height="0.03" shadow="receive: true"
+                material="color:#2a1510; metalness:0; roughness:1"></a-cylinder>
+    <a-cylinder position="0 0.58 -0.25" radius="0.18" height="0.03" shadow="receive: true"
+                material="color:#2a1510; metalness:0; roughness:1"></a-cylinder>
+    <a-cylinder position="0.55 0.58 -0.3" radius="0.18" height="0.03" shadow="receive: true"
+                material="color:#2a1510; metalness:0; roughness:1"></a-cylinder>
+
+    <!-- Realistic Jewelry Rings -->
+    <a-entity id="ringsRoot" position="0 0.7 0">
+      <a-entity id="ring1" class="ring" position="-0.55 0 -0.3" rotation="0 0 0" scale="1 1 1" 
+                ring-interact realistic-ring="type: gold; gemstone: ruby"></a-entity>
+      
+      <a-entity id="ring2" class="ring" position="0 0 -0.25" rotation="0 0 0" scale="1 1 1" 
+                ring-interact realistic-ring="type: platinum; gemstone: diamond"></a-entity>
+      
+      <a-entity id="ring3" class="ring" position="0.55 0 -0.3" rotation="0 0 0" scale="1 1 1" 
+                ring-interact realistic-ring="type: rosegold; gemstone: emerald"></a-entity>
+    </a-entity>
+
+    <a-entity id="state" state-manager></a-entity>
+  </a-scene>
+
+  <script>
+  AFRAME.registerComponent('realistic-ring', {
+    schema: {
+      type: { type: 'string', default: 'gold' },
+      gemstone: { type: 'string', default: 'diamond' }
+    },
+    init: function() {
+      const type = this.data.type;
+      const gem = this.data.gemstone;
+      
+      // Metal colors and properties
+      const metals = {
+        gold: { color: 0xFFD700, metalness: 0.98, roughness: 0.08, emissive: 0x332200 },
+        platinum: { color: 0xE5E4E2, metalness: 0.99, roughness: 0.05, emissive: 0x1a1a1a },
+        rosegold: { color: 0xB76E79, metalness: 0.97, roughness: 0.1, emissive: 0x2d1a1f }
+      };
+      
+      // Gemstone properties
+      const gemstones = {
+        ruby: { color: 0xE0115F, emissive: 0xff0844, opacity: 0.88 },
+        diamond: { color: 0xffffff, emissive: 0xe3f2fd, opacity: 0.92 },
+        emerald: { color: 0x50C878, emissive: 0x2d7a4f, opacity: 0.85 }
+      };
+      
+      const metal = metals[type];
+      const gemData = gemstones[gem];
+      
+      // Create realistic ring band with multiple segments
+      const ringGeo = new THREE.TorusGeometry(0.25, 0.05, 64, 128);
+      const ringMat = new THREE.MeshStandardMaterial({
+        color: metal.color,
+        metalness: metal.metalness,
+        roughness: metal.roughness,
+        emissive: metal.emissive,
+        emissiveIntensity: 0.05,
+        envMapIntensity: 1.2
+      });
+      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+      ringMesh.castShadow = true;
+      ringMesh.receiveShadow = true;
+      ringMesh.rotation.x = Math.PI / 2;
+      
+      // Inner band detail
+      const innerGeo = new THREE.TorusGeometry(0.25, 0.042, 48, 96);
+      const innerMat = new THREE.MeshStandardMaterial({
+        color: metal.color * 0.9,
+        metalness: metal.metalness - 0.03,
+        roughness: metal.roughness + 0.04,
+        side: THREE.DoubleSide
+      });
+      const innerMesh = new THREE.Mesh(innerGeo, innerMat);
+      innerMesh.rotation.x = Math.PI / 2;
+      
+      // Prong setting (6 prongs)
+      const prongGroup = new THREE.Group();
+      for(let i = 0; i < 6; i++) {
+        const angle = (i / 6) * Math.PI * 2;
+        const prongGeo = new THREE.CylinderGeometry(0.008, 0.012, 0.1, 8);
+        const prongMat = new THREE.MeshStandardMaterial({
+          color: metal.color,
+          metalness: metal.metalness,
+          roughness: metal.roughness
+        });
+        const prong = new THREE.Mesh(prongGeo, prongMat);
+        prong.position.set(Math.cos(angle) * 0.045, 0.05, Math.sin(angle) * 0.045);
+        prong.castShadow = true;
+        prongGroup.add(prong);
+      }
+      
+      // Gemstone with facets
+      const gemGeo = new THREE.OctahedronGeometry(0.08, 2);
+      const gemMat = new THREE.MeshPhysicalMaterial({
+        color: gemData.color,
+        metalness: 0.05,
+        roughness: 0.02,
+        transparent: true,
+        opacity: gemData.opacity,
+        emissive: gemData.emissive,
+        emissiveIntensity: 0.4,
+        transmission: 0.3,
+        thickness: 0.5,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.1,
+        side: THREE.DoubleSide
+      });
+      const gemMesh = new THREE.Mesh(gemGeo, gemMat);
+      gemMesh.position.y = 0.08;
+      gemMesh.castShadow = true;
+      
+      // Sparkle effect
+      const sparkleGeo = new THREE.SphereGeometry(0.09, 16, 16);
+      const sparkleMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.2,
+        blending: THREE.AdditiveBlending
+      });
+      const sparkleMesh = new THREE.Mesh(sparkleGeo, sparkleMat);
+      sparkleMesh.position.y = 0.08;
+      
+      // Assemble ring
+      this.el.setObject3D('ring', ringMesh);
+      this.el.setObject3D('inner', innerMesh);
+      this.el.setObject3D('prongs', prongGroup);
+      this.el.setObject3D('gem', gemMesh);
+      this.el.setObject3D('sparkle', sparkleMesh);
+    }
+  });
+
+  AFRAME.registerComponent('state-manager', {
+    init: function() {
+      this.busy = false;
+      this.focused = null;
+    },
+    requestFocus: function(entityEl) {
+      if(this.busy) return false;
+      this.busy = true;
+      this.focused = entityEl;
+      entityEl.emit('focus-start', {}, false);
+      return true;
+    },
+    releaseFocus: function() {
+      if(!this.focused) return;
+      const prev = this.focused;
+      prev.emit('focus-close', {}, false);
+      const onEnd = () => {
+        this.busy = false;
+        this.focused = null;
+        prev.removeEventListener('focus-ended', onEnd);
+      };
+      prev.addEventListener('focus-ended', onEnd);
+    }
+  });
+
+  AFRAME.registerComponent('drag-rotate', {
+    schema: { speed: { type: 'number', default: 1.2 } },
+    init: function() {
+      this.isDragging = false;
+      this.startX = 0;
+      this.startRotY = 0;
+      this.onDown = this.onDown.bind(this);
+      this.onMove = this.onMove.bind(this);
+      this.onUp = this.onUp.bind(this);
+      
+      const attach = () => {
+        this.canvas = this.el.sceneEl?.canvas;
+        if(this.canvas) this.canvas.addEventListener('pointerdown', this.onDown);
+      };
+      attach();
+      if(!this.canvas) this.el.sceneEl.addEventListener('renderstart', attach, {once:true});
+      window.addEventListener('pointermove', this.onMove);
+      window.addEventListener('pointerup', this.onUp);
+    },
+    onDown: function(e) {
+      if(e.target?.tagName === 'BUTTON' || e.target?.closest('#ui-overlay')) return;
+      this.isDragging = true;
+      this.startX = e.clientX;
+      this.startRotY = this.el.object3D.rotation.y;
+      e.preventDefault();
+    },
+    onMove: function(e) {
+      if(!this.isDragging) return;
+      const dx = e.clientX - this.startX;
+      const delta = (dx / window.innerWidth) * Math.PI * 2 * this.data.speed;
+      this.el.object3D.rotation.y = this.startRotY + delta;
+    },
+    onUp: function() {
+      if(!this.isDragging) return;
+      this.isDragging = false;
+      this.startRotY = this.el.object3D.rotation.y;
+    },
+    remove: function() {
+      if(this.canvas) this.canvas.removeEventListener('pointerdown', this.onDown);
+      window.removeEventListener('pointermove', this.onMove);
+      window.removeEventListener('pointerup', this.onUp);
+    }
+  });
+
+  AFRAME.registerComponent('ring-interact', {
+    schema: { animDur: { type: 'int', default: 700 } },
+    init: function() {
+      this.origPos = new THREE.Vector3();
+      this.origRot = new THREE.Euler();
+      this.origScale = new THREE.Vector3();
+      
+      this.onClick = this.onClick.bind(this);
+      this.onClose = this.onClose.bind(this);
+      this.onFocus = this.onFocus.bind(this);
+      
+      setTimeout(() => {
+        const obj = this.el.object3D;
+        this.origPos.copy(obj.position);
+        this.origRot.copy(obj.rotation);
+        this.origScale.copy(obj.scale);
+      }, 50);
+      
+      this.el.addEventListener('click', this.onClick);
+      this.el.addEventListener('focus-close', this.onClose);
+      this.el.addEventListener('focus-start', this.onFocus);
+    },
+    onClick: function(e) {
+      e.stopPropagation();
+      const state = document.querySelector('[state-manager]')?.components['state-manager'];
+      if(state) state.requestFocus(this.el);
+    },
+    onFocus: function() {
+      this.el.setAttribute('animation__pos', {property:'position', to:'0 1.3 -0.7', dur:this.data.animDur, easing:'easeOutCubic'});
+      this.el.setAttribute('animation__scale', {property:'scale', to:'1.4 1.4 1.4', dur:this.data.animDur, easing:'easeOutCubic'});
+      this.el.setAttribute('drag-rotate', '');
+      document.getElementById('ui-overlay').classList.remove('hidden');
+    },
+    onClose: function() {
+      if(this.el.components['drag-rotate']) this.el.removeAttribute('drag-rotate');
+      const p = this.origPos, s = this.origScale, r = this.origRot;
+      this.el.setAttribute('animation__pos_back', {property:'position', to:`${p.x} ${p.y} ${p.z}`, dur:this.data.animDur, easing:'easeInOutCubic'});
+      this.el.setAttribute('animation__scale_back', {property:'scale', to:`${s.x} ${s.y} ${s.z}`, dur:this.data.animDur, easing:'easeInOutCubic'});
+      this.el.setAttribute('animation__rot_back', {property:'rotation', to:`${THREE.MathUtils.radToDeg(r.x)} ${THREE.MathUtils.radToDeg(r.y)} ${THREE.MathUtils.radToDeg(r.z)}`, dur:this.data.animDur, easing:'easeInOutCubic'});
+      document.getElementById('ui-overlay').classList.add('hidden');
+      setTimeout(() => this.el.emit('focus-ended', {}, false), this.data.animDur + 20);
+    },
+    remove: function() {
+      this.el.removeEventListener('click', this.onClick);
+      this.el.removeEventListener('focus-close', this.onClose);
+      this.el.removeEventListener('focus-start', this.onFocus);
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const setup = () => {
+      const btn = document.getElementById('close-btn');
+      const state = document.querySelector('[state-manager]');
+      if(btn && state?.components?.['state-manager']) {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          state.components['state-manager'].releaseFocus();
+        });
+      } else setTimeout(setup, 200);
+    };
+    setup();
+  });
+  </script>
+</body>
+</html>
